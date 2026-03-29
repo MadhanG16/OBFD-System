@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row mb-5 mt-4">
+    <div class="col-12">
+        <h2 class="fw-bold mb-1">Welcome, {{ user.first_name|default:user.username }}</h2>
+        <p class="text-muted">Account Dashboard</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card p-4 h-100 shadow-sm">
+            <h6 class="text-muted text-uppercase fw-bold mb-3">Total Transactions</h6>
+            <h2 class="display-5 fw-bold text-white mb-0">{{ total_txns }}</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100 shadow-sm" style="border-left: 4px solid var(--danger-color);">
+            <h6 class="text-muted text-uppercase fw-bold mb-3">Fraud Alerts</h6>
+            <h2 class="display-5 fw-bold text-white mb-0">{{ fraud_txns }}</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100 shadow-sm" style="background: linear-gradient(135deg, rgba(88,166,255,0.1), rgba(13,17,23,1));">
+            <h6 class="text-muted text-uppercase fw-bold mb-3">Quick Actions</h6>
+            <a href="{% url 'add_transaction' %}" class="btn btn-primary rounded-pill mb-2 fw-bold">Make Transaction</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Recent Transactions</span>
+                <a href="{% url 'history' %}" class="btn btn-sm btn-outline-light rounded-pill">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0">
+                        <thead style="background-color: var(--secondary-bg);">
+                            <tr>
+                                <th>Txn ID</th>
+                                <th>Amount</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for txn in transactions %}
+                            <tr>
+                                <td><span class="text-muted">#{{ txn.id }}</span></td>
+                                <td class="fw-bold">${{ txn.amount }}</td>
+                                <td>{{ txn.transaction_type }}</td>
+                                <td>
+                                    <span class="badge badge-{{ txn.status|lower }} px-2 py-1 rounded-pill">{{ txn.status }}</span>
+                                </td>
+                                <td class="text-muted">{{ txn.timestamp|date:"M d, H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center py-4 text-muted">No recent transactions.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                System Status
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="spinner-grow text-success spinner-grow-sm me-3" role="status"></div>
+                    <div>
+                        <h6 class="mb-0 fw-bold">Real-time Monitoring Active</h6>
+                        <small class="text-muted">Analyzing 10k+ patterns/s</small>
+                    </div>
+                </div>
+                <hr style="border-color: var(--card-border);">
+                <div class="mb-3">
+                    <small class="text-muted text-uppercase fw-bold">Your Details</small>
+                </div>
+                <p class="mb-1"><strong class="text-white">Email:</strong> {{ user.email }}</p>
+                {% if profile %}
+                <p class="mb-1"><strong class="text-white">Phone:</strong> {{ profile.phone_number }}</p>
+                <p class="mb-1"><strong class="text-white">Device:</strong> {{ profile.registered_device }}</p>
+                <p class="mb-0"><strong class="text-white">Location:</strong> {{ profile.default_location }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

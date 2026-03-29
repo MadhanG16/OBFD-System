@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card p-5 shadow-lg border-0" style="background: rgba(22, 27, 34, 0.8); backdrop-filter: blur(10px); border-radius: 16px;">
+            <h2 class="fw-bold mb-4 text-center">Create Your Account</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                    {% for field in form %}
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label text-muted fw-bold small text-uppercase">{{ field.label }}</label>
+                        <div class="input-group">
+                            {{ field }}
+                        </div>
+                        {% if field.errors %}
+                            <div class="text-danger small mt-1">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="d-grid mt-5">
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold">Register Securely</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('input, select').forEach(el => {
+        el.classList.add('form-control', 'bg-dark', 'border-secondary', 'text-white', 'p-3', 'rounded-3');
+    });
+</script>
+{% endblock %}

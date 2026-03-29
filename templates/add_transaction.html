@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 mb-5">
+        <div class="card p-5 shadow-lg border-0" style="background: rgba(22, 27, 34, 0.8); backdrop-filter: blur(10px); border-radius: 16px;">
+            <h3 class="fw-bold mb-2">New Transaction</h3>
+            <p class="text-muted mb-4 pb-3 border-bottom border-secondary">Initiate a secure transfer. Activity is heavily monitored.</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="form-label text-muted fw-bold small text-uppercase">Amount ($)</label>
+                    <input type="number" step="0.01" name="amount" class="form-control form-control-lg bg-dark border-secondary text-white" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted fw-bold small text-uppercase">Transaction Type</label>
+                    <select name="transaction_type" class="form-select form-select-lg bg-dark border-secondary text-white" required>
+                        <option value="Deposit">Deposit</option>
+                        <option value="Withdrawal">Withdrawal</option>
+                        <option value="Transfer">Transfer</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted fw-bold small text-uppercase">Device Being Used</label>
+                    <select name="device" class="form-select form-select-lg bg-dark border-secondary text-white" required>
+                        <option value="Browser">Browser</option>
+                        <option value="Mobile">Mobile App</option>
+                        <option value="Laptop">Laptop Client</option>
+                        <option value="Tablet">Tablet App</option>
+                    </select>
+                    <div class="form-text text-muted mt-2 mt-2" style="font-size: 0.8rem;">
+                        IP Address & Geo-location will be auto-captured by the Fraud Service.
+                    </div>
+                </div>
+                <div class="d-grid mt-5">
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold">Execute Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 shadow-sm border border-secondary" style="border-left: 4px solid var(--accent-color) !important;">
+            <h5 class="fw-bold">Security Notice</h5>
+            <p class="text-muted mt-2" style="font-size: 0.9rem;">
+                All transactions pass through our AI Anomaly Engine. Features tracked:
+            </p>
+            <ul class="text-muted" style="font-size: 0.85rem;">
+                <li>IP Geolocation mismatch</li>
+                <li>Device switching</li>
+                <li>Transaction Velocity</li>
+                <li>Value thresholds</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

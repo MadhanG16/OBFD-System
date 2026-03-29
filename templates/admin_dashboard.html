@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row mt-4 mb-4 align-items-center">
+    <div class="col-md-8">
+        <h2 class="fw-bold mb-0">Global Admin Monitoring Center</h2>
+        <p class="text-muted pt-1 mb-0">Aggregate Threat Landscape & Analytics.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'export_transactions' %}" class="btn btn-outline-light rounded-pill px-4">Export Full CSV
+            Report</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card p-4 h-100 shadow-lg border-0 bg-dark text-white">
+            <h6 class="text-muted text-uppercase fw-bold mb-3">Total Platform Transactions</h6>
+            <h1 class="display-4 fw-bold mb-0">{{ total_txns }}</h1>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100 shadow-lg border-0 text-white"
+            style="background: linear-gradient(135deg, rgba(248,81,73,0.3) 0%, rgba(13,17,23,1) 100%); border-left: 4px solid var(--danger-color) !important;">
+            <h6 class="text-danger text-uppercase fw-bold mb-3">Confirmed Frauds</h6>
+            <h1 class="display-4 fw-bold mb-0">{{ total_fraud }}</h1>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100 shadow-lg border-0 bg-dark text-white">
+            <h6 class="text-muted text-uppercase fw-bold mb-3">Fraud Penetration (%)</h6>
+            <h1 class="display-4 fw-bold mb-0 text-warning">{{ fraud_pct }}%</h1>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-7 mb-4">
+        <div class="card shadow-lg border-0 h-100 p-4 bg-dark">
+            <h4 class="fw-bold mb-4">Transaction Volume Timeline</h4>
+            <canvas id="txChart" width="400" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-lg border-0 h-100 bg-dark">
+            <div class="card-header bg-transparent d-flex justify-content-between">
+                <h5 class="fw-bold pt-2 mb-0">Recent Frauds Target List</h5>
+                <span class="badge bg-danger rounded-pill shadow-sm align-self-center">Live</span>
+            </div>
+            <div class="card-body p-0" style="max-height: 350px; overflow-y: auto;">
+                <ul class="list-group list-group-flush bg-transparent">
+                    {% for fraud in recent_frauds %}
+                    <li class="list-group-item bg-dark text-white border-secondary p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong>{{ fraud.user.username }}</strong>
+                            <span class="text-danger fw-bold">${{ fraud.amount }}</span>
+                        </div>
+                        <div class="text-muted small">
+                            IP: {{ fraud.ip_address }} • Loc: {{ fraud.location }}
+                        </div>
+                        <div class="text-muted small mt-1">
+                            ML Prob: <span class="text-warning">{{ fraud.ml_probability|floatformat:2 }}</span> | Rule:
+                            {{ fraud.rule_score }} | Total Risk: <span class="text-danger">{{ fraud.fraud_risk_score
+                                }}</span>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item bg-dark text-center text-muted p-5">
+                        No fraud transactions reported recently.
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const labels = JSON.parse('{{ trends_dates|escapejs }}');
+        const data = JSON.parse('{{ trends_counts|escapejs }}');
+
+        const ctx = document.getElementById('txChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(88, 166, 255, 0.5)');
+        gradient.addColorStop(1, 'rgba(88, 166, 255, 0)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Transactions',
+                    data: data,
+                    borderColor: '#58a6ff',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#58a6ff',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(22, 27, 34, 0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#c9d1d9',
+                        borderColor: '#30363d',
+                        borderWidth: 1,
+                        padding: 10
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(48, 54, 61, 0.5)', drawBorder: false },
+                        ticks: { color: '#8b949e', font: { family: "'Inter', sans-serif" } }
+                    },
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { color: '#8b949e', font: { family: "'Inter', sans-serif" } }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

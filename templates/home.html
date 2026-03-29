@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row align-items-center mb-5" style="min-height: 70vh;">
+    <div class="col-lg-6 mb-4">
+        <h1 class="display-3 fw-bold mb-3" style="letter-spacing: -2px;">
+            Next-Gen <span style="color: var(--accent-color);">Fraud</span> Defense
+        </h1>
+        <p class="lead text-muted mb-4 fs-4" style="line-height: 1.6;">
+            Protecting your digital assets with advanced AI, real-time telemetry, and continuous transaction monitoring.
+        </p>
+        <div class="d-flex gap-3 mt-5">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-5 py-3 rounded-pill fw-bold shadow-sm">Go to Dashboard</a>
+            {% else %}
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-5 py-3 rounded-pill fw-bold shadow-sm">Get Started</a>
+                <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill border-2">Login</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6 position-relative text-center">
+        <!-- Abstract representation or cool 3D effect could be an image, but text-based graphic for now -->
+        <div style="background: linear-gradient(135deg, rgba(88, 166, 255, 0.1), rgba(13, 17, 23, 0)); border: 1px solid rgba(88, 166, 255, 0.2); border-radius: 24px; padding: 4rem; position: relative; overflow: hidden; backdrop-filter: blur(10px);">
+            <div style="font-size: 5rem; color: var(--accent-color); opacity: 0.8; animation: pulse 2s infinite;"><span style="font-family: monospace;">{ AI }</span></div>
+            <h3 class="mt-4 fw-bold">Anomaly Detection Engine</h3>
+            <p class="text-muted mt-2">Running >1M rules/sec with predictive ML pipeline</p>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes pulse {
+    0% { transform: scale(0.95); opacity: 0.6; }
+    50% { transform: scale(1.05); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0.6; }
+}
+</style>
+{% endblock %}
